@@ -1,11 +1,11 @@
 package com.ninjacreates.openbud.tv
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
 import android.content.Intent
 import android.graphics.Path
 import android.os.Build
 import android.util.Log
-import android.view.GestureDescription
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 
@@ -32,19 +32,20 @@ class OpenBudKeyObserver : AccessibilityService() {
 
     private fun performMappedAction(action: String): Boolean {
         return when (action) {
-        "HOME" -> performGlobalAction(GLOBAL_ACTION_HOME)
-        "BACK" -> performGlobalAction(GLOBAL_ACTION_BACK)
-        "SCROLL_UP" -> swipe(true)
-        "SCROLL_DOWN" -> swipe(false)
-        "YOUTUBE" -> {
-            val launch = packageManager.getLaunchIntentForPackage("com.google.android.youtube.tv")
-                ?: packageManager.getLaunchIntentForPackage("com.google.android.youtube")
-                ?: return false
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            startActivity(launch)
-            true
+            "HOME" -> performGlobalAction(GLOBAL_ACTION_HOME)
+            "BACK" -> performGlobalAction(GLOBAL_ACTION_BACK)
+            "SCROLL_UP" -> swipe(true)
+            "SCROLL_DOWN" -> swipe(false)
+            "YOUTUBE" -> {
+                val launch = packageManager.getLaunchIntentForPackage("com.google.android.youtube.tv")
+                    ?: packageManager.getLaunchIntentForPackage("com.google.android.youtube")
+                    ?: return false
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(launch)
+                true
+            }
+            else -> false
         }
-        else -> false
     }
 
     private fun swipe(up: Boolean): Boolean {
@@ -67,5 +68,7 @@ class OpenBudKeyObserver : AccessibilityService() {
         KeyEvent.KEYCODE_HEADSETHOOK
     )
 
-    private companion object { const val TAG = "OpenBudTV" }
+    private companion object {
+        const val TAG = "OpenBudTV"
+    }
 }
