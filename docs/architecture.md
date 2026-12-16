@@ -1,53 +1,33 @@
 # OpenBud architecture
 
-## Runtime boundary
+## TV Mode: direct Bluetooth
 
-OpenBud has two distinct parts:
+The Immortal 171 pairs directly with the TV. Its stock firmware sends standard Bluetooth media-control events. The TV and active app decide how those events behave.
 
-1. **OpenBud Controller** runs on the Android phone. It receives supported Bluetooth input events, interprets configured gestures, and sends permitted commands to a paired target over the local network.
-2. **OpenBud Studio** is this optional configuration website. It edits and exports preferences. It is not a relay, server, or runtime dependency.
+- OpenBud Studio is not in this connection.
+- No phone, PC, or external hub is required for native TV media controls.
+- The Studio can store a profile and user test notes, but cannot intercept Bluetooth events or change TV key handling.
+- The user's initial TV test confirmed play/pause. Previous/next behaviour should be re-tested in the target TV app.
 
-Closing the website must not stop the controller. Normal operation must not require a Windows PC.
+## Earbud firmware boundary
 
-## Initial intended flow
+The earbuds contain a vendor-programmed controller. Ordinary Bluetooth pairing does not install software or replace that firmware. No supported third-party firmware installation path for the Immortal 171 has been verified.
 
-`Immortal 171 → Galaxy S9+ controller → local network → Android TV`
+Do not attempt undocumented firmware flashing, write unknown Bluetooth characteristics, or perform hardware modifications. Preserve stock voice-assistant and BEAST Mode controls.
 
-This is a target architecture, not a claim that the hardware path has been validated.
+## Other modes (separate future integrations)
 
-## Verification gates
+- **Windows Developer Mode:** an optional desktop program may receive standard Bluetooth media keys and map them to permitted desktop actions. It is not part of TV Mode.
+- **Mobile Mode:** an optional Android companion may provide phone-specific shortcuts. It is not a relay for TV Mode.
+- **AI Mode:** requires a host device with microphone access, processing capability, and an AI provider. The earbuds themselves are not a general-purpose AI computer.
 
-### Gate A — Earbud input
-- Confirm what Bluetooth/HID/media events the Immortal 171 actually emits.
-- Determine whether the phone receives those events while the screen is off.
-- Preserve the earbud's stock assistant and BEAST Mode long-press behaviour.
-- Do not infer touch gestures from product marketing or another earbud model.
+## OpenBud Studio
 
-### Gate B — Android runtime
-- Confirm the exact Android version on the Galaxy S9+.
-- Check Bluetooth permissions and background execution restrictions for that OS version.
-- Test reconnect behaviour after screen-off, app restart, and Bluetooth dropouts.
-- The phone must remain the bridge; no PC runtime dependency.
-
-### Gate C — TV bridge
-- Identify the exact TV manufacturer/model from system settings.
-- Check whether local network debugging or another authorised remote-control interface exists.
-- Pair/authenticate explicitly. Do not hard-code a sample IP or bypass device security.
-- Test basic navigation before app-specific actions.
-
-### Gate D — Experience
-- Add gesture mapping only after Gates A–C pass.
-- Netflix Skip Intro is a separate, app-specific experiment; it is not a standard Bluetooth command and is not guaranteed.
-- Keep unsupported controls disabled and explain why.
+The website is an optional local configuration interface. It stores profiles and test notes in browser local storage and exports a JSON profile. It has no device-control connection and must never claim a hardware action succeeded.
 
 ## Security and privacy
 
-- Prefer LAN communication.
-- Do not commit API keys, pairing secrets, Wi-Fi credentials, TV IP addresses, or personal data.
-- Require explicit pairing and clear user-visible status.
-- Configuration exports must contain preferences only, never secrets.
-- Never claim a local action succeeded until the target device confirms it.
-
-## Configuration format
-
-The Studio prototype exports a versioned JSON object with `schemaVersion: 1`. The Android controller should validate schema versions and ignore unknown optional fields rather than blindly executing configuration values.
+- Do not commit API keys, Wi-Fi credentials, TV addresses, Bluetooth addresses, or pairing secrets.
+- Do not ask users to publish Bluetooth device addresses.
+- Treat exported profiles as preferences and test notes only.
+- Never claim a device integration works until it has been tested on the real device.
