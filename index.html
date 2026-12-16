@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101312">
+  <meta name="description" content="OpenBud Studio — configure your earbuds-first device control setup.">
+  <title>OpenBud Studio</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="OpenBud Studio home"><span class="brand-mark">◉</span><span>openbud<span class="muted"> / studio</span></span></a>
+      <span class="local-tag"><i></i> LOCAL CONFIGURATION</span>
+    </header>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">YOUR DEVICES. YOUR RULES.</p>
+        <h1>Make your buds<br><em>do more.</em></h1>
+        <p class="intro">A control layer for the devices around you. Set up your preferences here; OpenBud Controller will handle the work on your phone.</p>
+      </section>
+
+      <section class="status-panel">
+        <div><span class="status-dot"></span><span class="eyebrow">STUDIO STATUS</span><h2>Configuration workspace</h2><p>This page saves settings in this browser only. It does not connect to your earbuds or TV.</p></div>
+        <span class="pill">CONTROLLER NOT CONNECTED</span>
+      </section>
+
+      <section class="workspace">
+        <nav class="tabs" aria-label="Configuration sections">
+          <button class="tab active" data-tab="setup">01&nbsp; Setup</button>
+          <button class="tab" data-tab="gestures">02&nbsp; Gestures</button>
+          <button class="tab" data-tab="privacy">03&nbsp; Privacy</button>
+        </nav>
+        <section class="tab-panel active" id="setup">
+          <div class="section-heading"><div><p class="eyebrow">DEVICE PROFILE</p><h2>Your first setup</h2></div><span class="step">01 / 03</span></div>
+          <label class="field"><span>Earbud model</span><input id="earbuds" value="boAt Immortal 171" autocomplete="off"></label>
+          <label class="field"><span>Phone bridge</span><input id="phone" value="Samsung Galaxy S9+" autocomplete="off"></label>
+          <label class="field"><span>Target device</span><input id="target" value="Android TV" autocomplete="off"></label>
+          <div class="note"><strong>Compatibility check required</strong><p>These are planning details, not proof of support. Bluetooth controls, Android background behaviour and TV network control must be tested before enabling actions.</p></div>
+        </section>
+        <section class="tab-panel" id="gestures" hidden>
+          <div class="section-heading"><div><p class="eyebrow">CONTROL MAPPING</p><h2>Gesture preferences</h2></div><span class="step">02 / 03</span></div>
+          <p class="subtext">Choose the actions you would like to configure later. Existing earbud firmware controls are not changed by this page.</p>
+          <label class="field"><span>Single tap event</span><select id="single"><option value="media">Media play / pause (if exposed)</option><option value="none">No custom action</option></select></label>
+          <label class="field"><span>Double tap event</span><select id="double"><option value="none">No custom action</option><option value="navigation">TV navigation (only if detectable)</option></select></label>
+          <label class="field"><span>Long press</span><select id="long"><option value="preserve">Preserve stock earbud behaviour</option><option value="none">No custom action</option></select></label>
+          <div class="note"><strong>Stock controls stay intact</strong><p>OpenBud must not overwrite the Immortal 171's existing long-press functions. These selections are saved as preferences only.</p></div>
+        </section>
+        <section class="tab-panel" id="privacy" hidden>
+          <div class="section-heading"><div><p class="eyebrow">LOCAL BY DEFAULT</p><h2>Your configuration</h2></div><span class="step">03 / 03</span></div>
+          <div class="privacy-card"><span class="privacy-icon">⌂</span><div><strong>Stored on this device</strong><p>Your settings are saved in this browser's local storage. Nothing is uploaded to an OpenBud server.</p></div></div>
+          <div class="privacy-card"><span class="privacy-icon">◇</span><div><strong>No credentials here</strong><p>Do not put API keys, Wi-Fi passwords, TV addresses or other secrets into this configuration page.</p></div></div>
+          <button class="danger-button" id="clear">Clear saved configuration</button>
+        </section>
+        <footer class="actions"><span id="save-state" aria-live="polite">Changes save locally</span><button class="primary" id="export">Export configuration ↗</button></footer>
+      </section>
+      <footer class="page-footer"><span>OPENBUD · EARLY DEVELOPMENT</span><a href="https://github.com/Ninjacreates/openbud">View source ↗</a></footer>
+    </main>
+  </div>
+  <script src="studio.js"></script>
+</body>
+</html>
