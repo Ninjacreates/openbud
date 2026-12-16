@@ -1,0 +1,20 @@
+# Local secrets and machine-specific settings
+.env
+.env.*
+*.keystore
+*.jks
+local.properties
+secrets.*
+*.pem
+*.key
+
+# Android / Gradle
+.gradle/
+**/build/
+.idea/
+*.iml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
