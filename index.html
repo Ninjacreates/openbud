@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101312">
-  <meta name="description" content="OpenBud Studio — configure your earbuds-first device control setup.">
+  <meta name="description" content="OpenBud Studio — configure and verify your earbuds' device profiles.">
   <title>OpenBud Studio</title>
   <link rel="stylesheet" href="studio.css">
 </head>
@@ -16,44 +16,60 @@
     </header>
     <main>
       <section class="hero">
-        <p class="eyebrow">YOUR DEVICES. YOUR RULES.</p>
-        <h1>Make your buds<br><em>do more.</em></h1>
-        <p class="intro">A control layer for the devices around you. Set up your preferences here; OpenBud Controller will handle the work on your phone.</p>
+        <p class="eyebrow">ONE PAIR. MANY MODES.</p>
+        <h1>Your buds.<br><em>Your controls.</em></h1>
+        <p class="intro">OpenBud Studio keeps your profiles and test notes. It is optional: your Immortal 171 can connect directly to the TV using its existing Bluetooth controls.</p>
       </section>
 
       <section class="status-panel">
-        <div><span class="status-dot"></span><span class="eyebrow">STUDIO STATUS</span><h2>Configuration workspace</h2><p>This page saves settings in this browser only. It does not connect to your earbuds or TV.</p></div>
-        <span class="pill">CONTROLLER NOT CONNECTED</span>
+        <div><span class="status-dot"></span><span class="eyebrow">TV MODE · NATIVE BLUETOOTH</span><h2>Direct connection profile</h2><p>The TV talks to the earbuds directly. This website does not sit in the connection or need to stay open.</p></div>
+        <span class="pill">STUDIO · NOT A DEVICE LINK</span>
       </section>
 
       <section class="workspace">
         <nav class="tabs" aria-label="Configuration sections">
-          <button class="tab active" data-tab="setup">01&nbsp; Setup</button>
-          <button class="tab" data-tab="gestures">02&nbsp; Gestures</button>
-          <button class="tab" data-tab="privacy">03&nbsp; Privacy</button>
+          <button class="tab active" data-tab="tv">01&nbsp; TV Mode</button>
+          <button class="tab" data-tab="checks">02&nbsp; Test log</button>
+          <button class="tab" data-tab="future">03&nbsp; Other modes</button>
         </nav>
-        <section class="tab-panel active" id="setup">
-          <div class="section-heading"><div><p class="eyebrow">DEVICE PROFILE</p><h2>Your first setup</h2></div><span class="step">01 / 03</span></div>
+
+        <section class="tab-panel active" id="tv">
+          <div class="section-heading"><div><p class="eyebrow">ACTIVE PROFILE</p><h2>HiSmartTV A4</h2></div><span class="step">TV / DIRECT</span></div>
           <label class="field"><span>Earbud model</span><input id="earbuds" value="boAt Immortal 171" autocomplete="off"></label>
-          <label class="field"><span>Phone bridge</span><input id="phone" value="Samsung Galaxy S9+" autocomplete="off"></label>
-          <label class="field"><span>Target device</span><input id="target" value="Android TV" autocomplete="off"></label>
-          <div class="note"><strong>Compatibility check required</strong><p>These are planning details, not proof of support. Bluetooth controls, Android background behaviour and TV network control must be tested before enabling actions.</p></div>
+          <label class="field"><span>Target TV</span><input id="target" value="HiSmartTV A4 · Android TV 9" autocomplete="off"></label>
+          <div class="mapping-grid">
+            <article class="mapping"><span class="gesture">SINGLE TAP</span><strong>Play / pause</strong><small>Confirmed by your TV test</small></article>
+            <article class="mapping"><span class="gesture">DOUBLE TAP · RIGHT</span><strong>Previous item*</strong><small>Your observed TV behaviour</small></article>
+            <article class="mapping"><span class="gesture">DOUBLE TAP · LEFT</span><strong>Next item*</strong><small>Your observed TV behaviour</small></article>
+            <article class="mapping"><span class="gesture">LONG PRESS · LEFT</span><strong>Voice assistant</strong><small>Keep the stock boAt function</small></article>
+            <article class="mapping"><span class="gesture">LONG PRESS · RIGHT</span><strong>BEAST Mode</strong><small>Keep the stock boAt function</small></article>
+          </div>
+          <p class="footnote">*You described the double-tap results as “I think” and they can vary by TV app. Re-test them in the app you actually use. OpenBud Studio records the observed behaviour; it cannot rewrite earbud firmware or remap the TV's Bluetooth handling.</p>
+          <div class="note"><strong>How TV Mode works today</strong><p>Pair Immortal 171 directly with the TV. The earbuds send standard media controls; the TV decides what those controls do. No phone, PC, hub, or website is needed for this native mode.</p></div>
         </section>
-        <section class="tab-panel" id="gestures" hidden>
-          <div class="section-heading"><div><p class="eyebrow">CONTROL MAPPING</p><h2>Gesture preferences</h2></div><span class="step">02 / 03</span></div>
-          <p class="subtext">Choose the actions you would like to configure later. Existing earbud firmware controls are not changed by this page.</p>
-          <label class="field"><span>Single tap event</span><select id="single"><option value="media">Media play / pause (if exposed)</option><option value="none">No custom action</option></select></label>
-          <label class="field"><span>Double tap event</span><select id="double"><option value="none">No custom action</option><option value="navigation">TV navigation (only if detectable)</option></select></label>
-          <label class="field"><span>Long press</span><select id="long"><option value="preserve">Preserve stock earbud behaviour</option><option value="none">No custom action</option></select></label>
-          <div class="note"><strong>Stock controls stay intact</strong><p>OpenBud must not overwrite the Immortal 171's existing long-press functions. These selections are saved as preferences only.</p></div>
+
+        <section class="tab-panel" id="checks" hidden>
+          <div class="section-heading"><div><p class="eyebrow">REAL DEVICE VERIFICATION</p><h2>TV test log</h2></div><span class="step">02 / 03</span></div>
+          <p class="subtext">Tick an item only after testing it on the TV. Your checklist stays in this browser.</p>
+          <div class="check-list">
+            <label><input type="checkbox" id="testSingle"> <span><strong>Single tap</strong><small>Play / pause works</small></span></label>
+            <label><input type="checkbox" id="testRight"> <span><strong>Right double tap</strong><small>Record what the current TV app does</small></span></label>
+            <label><input type="checkbox" id="testLeft"> <span><strong>Left double tap</strong><small>Record what the current TV app does</small></span></label>
+            <label><input type="checkbox" id="testAssistant"> <span><strong>Left long press</strong><small>Stock voice assistant still works</small></span></label>
+            <label><input type="checkbox" id="testBeast"> <span><strong>Right long press</strong><small>Stock BEAST Mode still works</small></span></label>
+          </div>
+          <label class="field"><span>Notes (for example, which TV app you tested)</span><textarea id="notes" rows="3" placeholder="Add what happened…"></textarea></label>
         </section>
-        <section class="tab-panel" id="privacy" hidden>
-          <div class="section-heading"><div><p class="eyebrow">LOCAL BY DEFAULT</p><h2>Your configuration</h2></div><span class="step">03 / 03</span></div>
-          <div class="privacy-card"><span class="privacy-icon">⌂</span><div><strong>Stored on this device</strong><p>Your settings are saved in this browser's local storage. Nothing is uploaded to an OpenBud server.</p></div></div>
-          <div class="privacy-card"><span class="privacy-icon">◇</span><div><strong>No credentials here</strong><p>Do not put API keys, Wi-Fi passwords, TV addresses or other secrets into this configuration page.</p></div></div>
-          <button class="danger-button" id="clear">Clear saved configuration</button>
+
+        <section class="tab-panel" id="future" hidden>
+          <div class="section-heading"><div><p class="eyebrow">ROADMAP</p><h2>More OpenBud modes</h2></div><span class="step">03 / 03</span></div>
+          <div class="privacy-card"><span class="privacy-icon">▣</span><div><strong>PC Developer Mode</strong><p>A separate Windows program may interpret earbud media keys and map them to desktop shortcuts. It will not be required for TV Mode.</p></div></div>
+          <div class="privacy-card"><span class="privacy-icon">◇</span><div><strong>Mobile Mode</strong><p>An optional Android companion could add phone-specific shortcuts. It will not be a relay for TV Mode.</p></div></div>
+          <div class="privacy-card"><span class="privacy-icon">✳</span><div><strong>AI Mode</strong><p>Needs a host device to process voice and run an AI provider. The earbuds alone cannot run a general AI model.</p></div></div>
+          <div class="note"><strong>Firmware research is separate</strong><p>There is no verified, supported way yet to install OpenBud code into the Immortal 171. We will not risk its working stock firmware with unknown flashing tools.</p></div>
         </section>
-        <footer class="actions"><span id="save-state" aria-live="polite">Changes save locally</span><button class="primary" id="export">Export configuration ↗</button></footer>
+
+        <footer class="actions"><span id="save-state" aria-live="polite">Changes save locally</span><button class="primary" id="export">Export profile ↗</button></footer>
       </section>
       <footer class="page-footer"><span>OPENBUD · EARLY DEVELOPMENT</span><a href="https://github.com/Ninjacreates/openbud">View source ↗</a></footer>
     </main>
