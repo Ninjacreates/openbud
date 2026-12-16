@@ -35,6 +35,10 @@ OpenBud Studio is an optional, local-only profile and test-log website. It canno
 - **Honest compatibility:** software checklists and unit tests do not prove hardware support.
 - **Privacy:** never commit API keys, Wi-Fi passwords, device addresses, pairing secrets, or personal network details.
 
+## TV control feasibility
+
+See [TV control capabilities](docs/tv-control-capabilities.md) for the verified boundary between standard Bluetooth media controls and TV navigation/app-launch commands, plus the requirements for implementing those features honestly.
+
 ## First hardware target
 
 - Earbuds: boAt Immortal 171 TWS.
