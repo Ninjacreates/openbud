@@ -35,3 +35,12 @@ These are alternatives, not things already implemented.
 - Do not simulate a working swipe gesture in the website.
 - Do not flash unknown firmware or write undocumented Bluetooth characteristics.
 - Do not ask the user to install random scanning or firmware tools.
+
+
+## Android TV receiver experiment
+
+A first receiver prototype now exists in the android-tv folder. It requests accessibility key-event filtering and passes every event through unchanged. This is only a test of whether Android TV delivers the Immortal 171 media events to the service.
+
+The service requires a one-time manual enable in Android Accessibility settings. Android manages an enabled accessibility service in the background, but automatic re-binding after TV restart must be verified on the actual HiSmartTV A4. The prototype has not yet been built or installed on the TV.
+
+No remapping is enabled until event delivery is proven. This protects the existing boAt controls and avoids falsely claiming that app launch, D-pad navigation, or scrolling already works.
