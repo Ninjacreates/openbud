@@ -31,3 +31,15 @@ The website is an optional local configuration interface. It stores profiles and
 - Do not ask users to publish Bluetooth device addresses.
 - Treat exported profiles as preferences and test notes only.
 - Never claim a device integration works until it has been tested on the real device.
+
+
+## Android TV receiver prototype
+
+The first receiver experiment is in the android-tv folder. It uses an AccessibilityService configured to request key-event filtering. This avoids creating a competing media playback session, which could otherwise interfere with the TV app's normal play/pause handling.
+
+The first version is deliberately observe-only:
+- It logs any key events Android delivers to the service.
+- It returns false so the event continues to the foreground TV app.
+- It does not inspect window contents, use the network, launch apps, or issue navigation commands.
+
+The user must install the APK and explicitly enable the accessibility service once. Android then owns the service lifecycle; automatic re-binding after reboot is expected to depend on the TV firmware and must be tested on the HiSmartTV A4. This is a prototype, not a confirmed background receiver.
