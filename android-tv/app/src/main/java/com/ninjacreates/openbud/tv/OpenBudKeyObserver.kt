@@ -30,7 +30,8 @@ class OpenBudKeyObserver : AccessibilityService() {
         return false
     }
 
-    private fun performMappedAction(action: String): Boolean = when (action) {
+    private fun performMappedAction(action: String): Boolean {
+        return when (action) {
         "HOME" -> performGlobalAction(GLOBAL_ACTION_HOME)
         "BACK" -> performGlobalAction(GLOBAL_ACTION_BACK)
         "SCROLL_UP" -> swipe(true)
