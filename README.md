@@ -2,54 +2,47 @@
 
 **An earbuds-first, local-first device control ecosystem.**
 
-OpenBud is designed to let supported earbuds act as hands-free controls for nearby devices. The intended first setup is:
+OpenBud aims to add useful device-control workflows around supported earbuds while preserving their stock functions. The first target is the boAt Immortal 171 and a HiSmartTV A4 running Android TV 9.
 
-`boAt Immortal 171 → Android phone running OpenBud Controller → local network → Android TV`
+## Current reality
 
-The phone is the runtime bridge. **OpenBud Studio (this website) is for configuration only** and must never be required for normal operation.
+The Immortal 171 can pair directly with the TV and send its built-in Bluetooth media controls. The user has confirmed play/pause works on their TV. Track navigation was observed, but the exact previous/next behaviour should be verified in the specific TV app.
+
+**TV Mode does not need a phone, PC, hub, or OpenBud Studio.** Pair the earbuds directly to the TV and use the stock controls.
+
+OpenBud Studio is an optional, local-only profile and test-log website. It cannot communicate with the earbuds, rewrite their firmware, or remap how the TV handles Bluetooth media keys.
 
 ## Project status
 
-This repository is the project foundation. No hardware integration is claimed to work yet.
-
 | Area | Status |
 |---|---|
-| Project architecture and safety boundaries | Defined |
-| OpenBud Studio configuration UI | Initial local-only prototype |
-| Android background controller | Not implemented |
-| Immortal 171 Bluetooth event support | Needs real-device verification |
-| Android TV command bridge | Needs TV capability verification |
-| Netflix-specific actions | Unverified; not promised |
+| Direct earbud-to-TV Bluetooth pairing | User tested |
+| TV play/pause | Confirmed by user |
+| TV previous/next behaviour | Observed; needs repeatable app-specific test |
+| Stock voice assistant / BEAST Mode | Existing boAt functions; preserve |
+| OpenBud Studio profile and test log | Implemented prototype |
+| Immortal 171 custom firmware | No supported method verified |
+| Windows Developer Mode | Future separate desktop application |
+| Mobile Mode | Future optional companion; not a TV relay |
+| AI Mode | Future host-device feature |
 
-## Principles
+## Architecture principles
 
-- **Earbuds first:** everyday controls should begin at the earbuds.
-- **Phone as bridge:** the phone runs the controller independently of this website.
-- **Studio is optional:** settings are configured here; the controller must continue if Studio is closed or offline.
-- **Local-first:** prefer local network communication and avoid sending device activity to cloud services.
-- **Modular:** add other earbud brands through separate adapters rather than hard-coding one model.
-- **Honest compatibility:** never label a feature as supported until it has been tested on real hardware.
-- **Privacy:** never commit API keys, Wi-Fi passwords, device secrets, or personal network details.
-
-## Planned layout
-
-- `android-controller/` — Android runtime, Bluetooth input, gesture recognition, background service, and TV bridge.
-- `adapters/` — model/brand-specific earbud capability adapters.
-- `shared/` — configuration format and shared command definitions.
-- `docs/` — architecture, setup, testing, and compatibility notes.
-- Root website files — OpenBud Studio, the optional configuration interface.
+- **No TV phone relay:** TV Mode uses direct Bluetooth pairing.
+- **Studio is optional:** configuration is stored locally in the browser.
+- **Preserve stock firmware:** do not flash unknown firmware or overwrite existing touch controls.
+- **Separate device modes:** Windows and Android integrations are independent optional projects.
+- **Honest compatibility:** software checklists and unit tests do not prove hardware support.
+- **Privacy:** never commit API keys, Wi-Fi passwords, device addresses, pairing secrets, or personal network details.
 
 ## First hardware target
 
 - Earbuds: boAt Immortal 171 TWS.
-- Phone bridge: Samsung Galaxy S9+ (Android version and background-service compatibility must be checked before implementation).
-- TV: HiSmartTV A4 running Android TV 9 (network debugging and remote-input support must be verified).
-
-The stock earbuds' firmware is not being replaced. OpenBud can only use Bluetooth events and capabilities the earbuds actually expose.
+- TV: HiSmartTV A4, Android TV 9 (exact manufacturer/model details still need verification).
 
 ## Development rule
 
-Test each layer separately: Bluetooth event detection, gesture interpretation, phone background operation, then TV commands. A passing software unit test does not prove hardware compatibility.
+Build and test each integration separately. Do not label a feature as working until it has been tested on the real target device.
 
 ## License
 
