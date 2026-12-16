@@ -35,6 +35,10 @@ OpenBud Studio is an optional, local-only profile and test-log website. It canno
 - **Honest compatibility:** software checklists and unit tests do not prove hardware support.
 - **Privacy:** never commit API keys, Wi-Fi passwords, device addresses, pairing secrets, or personal network details.
 
+## Android TV receiver prototype
+
+A first Android TV app prototype now lives in [android-tv](android-tv/README.md). It uses an accessibility service as a compatibility probe, passes every key through unchanged, and does not yet remap controls. It requires a one-time manual enable in Android Accessibility settings; it is not installed or tested on the TV yet.
+
 ## TV control feasibility
 
 See [TV control capabilities](docs/tv-control-capabilities.md) for the verified boundary between standard Bluetooth media controls and TV navigation/app-launch commands, plus the requirements for implementing those features honestly.
