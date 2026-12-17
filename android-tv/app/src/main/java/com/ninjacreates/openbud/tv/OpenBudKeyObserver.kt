@@ -5,7 +5,6 @@ import android.accessibilityservice.GestureDescription
 import android.content.Intent
 import android.graphics.Path
 import android.os.Build
-import android.util.Log
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 
@@ -15,7 +14,6 @@ class OpenBudKeyObserver : AccessibilityService() {
     override fun onInterrupt() = Unit
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
-        Log.d(TAG, "key=${event.keyCode} action=${event.action}")
         if (isProtectedMediaKey(event.keyCode)) return false
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0) return false
 
@@ -68,7 +66,4 @@ class OpenBudKeyObserver : AccessibilityService() {
         KeyEvent.KEYCODE_HEADSETHOOK
     )
 
-    private companion object {
-        const val TAG = "OpenBudTV"
-    }
 }
