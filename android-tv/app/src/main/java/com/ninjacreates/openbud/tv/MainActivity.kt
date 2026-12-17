@@ -1,7 +1,7 @@
 package com.ninjacreates.openbud.tv
 
 import android.app.Activity
-import android.content.Intent
+import android.content.ComponentName
 import android.graphics.Color
 import android.os.Bundle
 import android.provider.Settings
@@ -14,6 +14,7 @@ class MainActivity : Activity() {
     private val labels = listOf("Back", "TV Home", "Scroll up", "Scroll down", "YouTube")
     private val codes = mutableListOf<EditText>()
     private val spinners = mutableListOf<Spinner>()
+    private lateinit var serviceStatus: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,16 +32,18 @@ class MainActivity : Activity() {
             setPadding(0, 0, 0, 3)
         })
         root.addView(TextView(this).apply {
-            text = "Small companion. Original earbud media controls stay untouched."
+            text = "Lightweight TV companion"
             textSize = 12f
             setTextColor(Color.LTGRAY)
         })
-        root.addView(Button(this).apply {
-            text = "Enable OpenBud"
-            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        })
+        serviceStatus = TextView(this).apply {
+            textSize = 12f
+            setTextColor(orange)
+            setPadding(0, 10, 0, 8)
+        }
+        root.addView(serviceStatus)
         root.addView(TextView(this).apply {
-            text = "GESTURE MAPS  •  Enter detected Android key codes"
+            text = "KEY MAPS  •  Android key codes"
             textSize = 12f
             setTextColor(orange)
             setPadding(0, 8, 0, 3)
@@ -71,7 +74,7 @@ class MainActivity : Activity() {
             root.addView(row)
         }
         root.addView(Button(this).apply {
-            text = "Save"
+            text = "Save maps"
             setOnClickListener {
                 val edit = prefs.edit()
                 for (i in 0..2) {
@@ -83,11 +86,31 @@ class MainActivity : Activity() {
             }
         })
         root.addView(TextView(this).apply {
-            text = "Mono or stereo works the same: mappings use events the TV receives. The service stays idle between events. Disconnecting Bluetooth does not disable Android's accessibility permission."
+            text = "Original play, pause and skip commands are passed through. Earbud remapping only works if the TV exposes those button events to Android."
             textSize = 11f
             setTextColor(Color.GRAY)
             setPadding(0, 8, 0, 0)
         })
         setContentView(root)
+        refreshServiceStatus()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::serviceStatus.isInitialized) refreshServiceStatus()
+    }
+
+    private fun refreshServiceStatus() {
+        val enabled = Settings.Secure.getString(
+            contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ).orEmpty()
+        val component = ComponentName(this, OpenBudKeyObserver::class.java).flattenToString()
+        val active = enabled.split(':').any { it.equals(component, ignoreCase = true) }
+        serviceStatus.text = if (active) {
+            "Service: enabled"
+        } else {
+            "Service: not enabled on this TV"
+        }
     }
 }
