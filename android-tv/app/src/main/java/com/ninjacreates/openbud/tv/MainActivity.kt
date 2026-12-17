@@ -1,6 +1,8 @@
 package com.ninjacreates.openbud.tv
 
 import android.app.Activity
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.view.accessibility.AccessibilityManager
 import android.content.ComponentName
 import android.graphics.Color
 import android.os.Bundle
@@ -101,12 +103,13 @@ class MainActivity : Activity() {
     }
 
     private fun refreshServiceStatus() {
-        val enabled = Settings.Secure.getString(
-            contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ).orEmpty()
-        val component = ComponentName(this, OpenBudKeyObserver::class.java).flattenToString()
-        val active = enabled.split(':').any { it.equals(component, ignoreCase = true) }
+        val manager = getSystemService(ACCESSIBILITY_SERVICE) as AccessibilityManager
+        val active = manager.getEnabledAccessibilityServiceList(
+            AccessibilityServiceInfo.FEEDBACK_ALL_MASK
+        ).any { info ->
+            info.resolveInfo.serviceInfo.packageName == packageName &&
+                info.resolveInfo.serviceInfo.name == OpenBudKeyObserver::class.java.name
+        }
         serviceStatus.text = if (active) {
             "Service: enabled"
         } else {
