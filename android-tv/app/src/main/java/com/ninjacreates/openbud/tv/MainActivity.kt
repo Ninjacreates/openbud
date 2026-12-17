@@ -48,6 +48,12 @@ class MainActivity : Activity() {
             setPadding(0, 10, 0, 8)
         }
         root.addView(serviceStatus)
+        root.addView(Button(this).apply {
+            text = "Input lab"
+            setOnClickListener {
+                startActivity(android.content.Intent(this@MainActivity, LabActivity::class.java))
+            }
+        })
 
         root.addView(TextView(this).apply {
             text = "SAFE INPUT TEST"

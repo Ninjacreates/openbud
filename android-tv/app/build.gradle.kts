@@ -10,8 +10,17 @@ android {
         minSdk = 23
         // First prototype targets the user's Android TV 9 device (API 28).
         targetSdk = 28
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 100 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0)
+        versionName = "0.2.0-lab"
+    }
+    signingConfigs {
+        // Public test key so updates install over each other. Not for releases.
+        getByName("debug") {
+            storeFile = rootProject.file("signing/openbud-dev.keystore")
+            storePassword = "android"
+            keyAlias = "openbud"
+            keyPassword = "android"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

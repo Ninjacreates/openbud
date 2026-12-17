@@ -37,7 +37,7 @@ OpenBud Studio is an optional, local-only profile and test-log website. It canno
 
 ## Android TV receiver prototype
 
-A first Android TV app prototype now lives in [android-tv](android-tv/README.md). It uses an accessibility service as a compatibility probe, passes every key through unchanged, and does not yet remap controls. It requires a one-time manual enable in Android Accessibility settings; it is not installed or tested on the TV yet.
+The [Android TV app](android-tv/README.md) now includes an Input lab for testing which signals reach OpenBud. It has not yet been verified on the TV.
 
 ## TV control feasibility
 

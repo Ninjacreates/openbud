@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityEvent
 class OpenBudKeyObserver : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
+    override fun onServiceConnected() = LabLog.add(this, "key observer connected")
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
         val prefs = getSharedPreferences("openbud", MODE_PRIVATE)
@@ -19,6 +20,7 @@ class OpenBudKeyObserver : AccessibilityService() {
         // Safe test mode observes the event but never consumes it or runs mappings.
         if (prefs.getBoolean("test_mode", false)) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                LabLog.add(this, "KEY ${KeyEvent.keyCodeToString(event.keyCode)}")
                 prefs.edit()
                     .putString("last_test_key", "${KeyEvent.keyCodeToString(event.keyCode)} (${event.keyCode})")
                     .apply()
