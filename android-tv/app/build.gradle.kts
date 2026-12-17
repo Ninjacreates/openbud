@@ -11,7 +11,7 @@ android {
         // First prototype targets the user's Android TV 9 device (API 28).
         targetSdk = 28
         versionCode = 100 + (System.getenv("GITHUB_RUN_NUMBER")?.toInt() ?: 0)
-        versionName = "0.2.0-lab"
+        versionName = "0.2.1-lab"
     }
     signingConfigs {
         // Public test key so updates install over each other. Not for releases.

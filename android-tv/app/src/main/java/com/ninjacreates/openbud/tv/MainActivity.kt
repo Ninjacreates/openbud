@@ -125,7 +125,10 @@ class MainActivity : Activity() {
             setTextColor(Color.GRAY)
             setPadding(0, 8, 0, 0)
         })
-        setContentView(root)
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(Color.rgb(13, 18, 29))
+            addView(root)
+        })
         refreshServiceStatus()
         refreshTestStatus()
     }

@@ -17,6 +17,17 @@ class LabService : NotificationListenerService() {
     private val watched = mutableMapOf<MediaController, MediaController.Callback>()
     private var session: MediaSession? = null
     private var silence: AudioTrack? = null
+    private var lastPlayed: String? = null
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val reclaim = Runnable { if (session != null) restartSilence() }
+    private val autoOff = Runnable {
+        LabLog.prefs(this).edit().putBoolean("broker", false).apply()
+    }
+
+    companion object {
+        /** True only while Android has this listener bound. */
+        @Volatile var connected = false
+    }
 
     private val sessionsChanged =
         MediaSessionManager.OnActiveSessionsChangedListener { watch(it ?: emptyList()) }
@@ -25,6 +36,10 @@ class LabService : NotificationListenerService() {
     }
 
     override fun onListenerConnected() {
+        shutDown() // a reconnect must not register listeners twice
+        // The broker never survives a restart: stock controls are the default.
+        LabLog.prefs(this).edit().putBoolean("broker", false).apply()
+        connected = true
         LabLog.add(this, "watcher connected")
         val m = getSystemService(MEDIA_SESSION_SERVICE) as MediaSessionManager
         val me = ComponentName(this, LabService::class.java)
@@ -39,6 +54,7 @@ class LabService : NotificationListenerService() {
     override fun onDestroy() { shutDown(); super.onDestroy() }
 
     private fun shutDown() {
+        connected = false
         manager?.removeOnActiveSessionsChangedListener(sessionsChanged)
         manager = null
         LabLog.prefs(this).unregisterOnSharedPreferenceChangeListener(prefsChanged)
@@ -47,6 +63,7 @@ class LabService : NotificationListenerService() {
     }
 
     private fun watch(list: List<MediaController>) {
+        val known = watched.keys.map { it.packageName }.toSet()
         watched.forEach { (c, cb) -> c.unregisterCallback(cb) }
         watched.clear()
         for (c in list) {
@@ -58,17 +75,27 @@ class LabService : NotificationListenerService() {
                     val now = state?.state ?: return
                     if (now == last) return
                     last = now
+                    if (now == PlaybackState.STATE_PLAYING) lastPlayed = c.packageName
                     LabLog.add(this@LabService, "watch $app: ${name(now)}")
                     // Test whether the broker can win priority back after another app starts.
-                    if (now == PlaybackState.STATE_PLAYING && session != null) restartSilence()
+                    if (now == PlaybackState.STATE_PLAYING && session != null) {
+                        // The app's audio may start after its state changes, so wait.
+                        handler.removeCallbacks(reclaim)
+                        handler.postDelayed(reclaim, 1000)
+                    }
                 }
+                private var title = c.metadata?.description?.title?.toString()
                 override fun onMetadataChanged(metadata: MediaMetadata?) {
-                    LabLog.add(this@LabService, "watch $app: track/info changed")
+                    val next = metadata?.description?.title?.toString()
+                    if (next == title) return
+                    title = next
+                    LabLog.add(this@LabService, "watch $app: title changed")
                 }
             }
             c.registerCallback(cb)
             watched[c] = cb
-            LabLog.add(this, "watching ${c.packageName}")
+            if (c.playbackState?.state == PlaybackState.STATE_PLAYING) lastPlayed = c.packageName
+            if (c.packageName !in known) LabLog.add(this, "watching ${c.packageName}")
         }
     }
 
@@ -91,7 +118,7 @@ class LabService : NotificationListenerService() {
                     @Suppress("DEPRECATION")
                     val e = intent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
                     if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) forward(e.keyCode)
-                    return true
+                    return true // forward() handles every key, so none is handled twice
                 }
             })
             setPlaybackState(PlaybackState.Builder()
@@ -101,13 +128,16 @@ class LabService : NotificationListenerService() {
                 .setState(PlaybackState.STATE_PLAYING, 0, 1f).build())
             isActive = true
         }
+        LabLog.add(this, "broker ON (turns off after 10 minutes)")
+        handler.postDelayed(autoOff, 10 * 60 * 1000L)
         restartSilence()
-        LabLog.add(this, "broker ON")
     }
 
     private fun forward(code: Int) {
         LabLog.add(this, "BROKER got ${KeyEvent.keyCodeToString(code)}")
-        val target = watched.keys.firstOrNull() ?: return LabLog.add(this, "no app to forward to")
+        val target = watched.keys.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+            ?: watched.keys.firstOrNull { it.packageName == lastPlayed }
+            ?: watched.keys.firstOrNull() ?: return LabLog.add(this, "no app to forward to")
         val controls = target.transportControls
         when (code) {
             KeyEvent.KEYCODE_MEDIA_NEXT -> controls.skipToNext()
@@ -116,24 +146,34 @@ class LabService : NotificationListenerService() {
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK ->
                 if (target.playbackState?.state == PlaybackState.STATE_PLAYING) controls.pause()
                 else controls.play()
+            else -> target.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
+                .also { target.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_UP, code)) }
         }
     }
 
     private fun restartSilence() {
         silence?.release()
-        val rate = 8000
-        val data = ShortArray(rate)
-        @Suppress("DEPRECATION")
-        silence = AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
-            AudioFormat.ENCODING_PCM_16BIT, data.size * 2, AudioTrack.MODE_STATIC).apply {
-            write(data, 0, data.size)
-            setLoopPoints(0, data.size, -1)
-            play()
+        silence = null
+        try {
+            val rate = 8000
+            val data = ShortArray(rate)
+            @Suppress("DEPRECATION")
+            silence = AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
+                AudioFormat.ENCODING_PCM_16BIT, data.size * 2, AudioTrack.MODE_STATIC).apply {
+                write(data, 0, data.size)
+                setLoopPoints(0, data.size, -1)
+                play()
+            }
+        } catch (e: RuntimeException) {
+            LabLog.add(this, "silent audio failed: ${e.javaClass.simpleName}; broker off")
+            autoOff.run()
         }
     }
 
     private fun stopBroker() {
         if (session != null) LabLog.add(this, "broker OFF")
+        handler.removeCallbacks(reclaim)
+        handler.removeCallbacks(autoOff)
         silence?.release(); silence = null
         session?.release(); session = null
     }

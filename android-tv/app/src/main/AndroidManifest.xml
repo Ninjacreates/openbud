@@ -5,6 +5,8 @@
     <application
         android:allowBackup="false"
         android:label="OpenBud TV"
+        android:banner="@drawable/banner"
+        android:icon="@drawable/banner"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">

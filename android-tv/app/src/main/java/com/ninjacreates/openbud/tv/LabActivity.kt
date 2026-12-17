@@ -29,7 +29,9 @@ class LabActivity : Activity() {
         root.addView(status)
         button("Broker test on / off") {
             val p = LabLog.prefs(this)
-            p.edit().putBoolean("broker", !p.getBoolean("broker", false)).apply()
+            if (!LabService.connected) {
+                Toast.makeText(this, "Watcher not connected. Grant notification access first.", Toast.LENGTH_LONG).show()
+            } else p.edit().putBoolean("broker", !p.getBoolean("broker", false)).apply()
         }
         button("Check local ADB port 5555") { checkAdb() }
         button("Clear log") { LabLog.prefs(this).edit().remove("log").apply() }
@@ -53,6 +55,7 @@ class LabActivity : Activity() {
             ?.contains(packageName) == true
         val broker = LabLog.prefs(this).getBoolean("broker", false)
         status.text = "Notification access: ${if (granted) "granted" else "NOT granted (see README)"}" +
+            "\nWatcher: ${if (LabService.connected) "connected" else "not connected"}" +
             "\nBroker: ${if (broker) "ON" else "off"}"
         log.text = LabLog.prefs(this).getString("log", "")
     }
@@ -63,7 +66,7 @@ class LabActivity : Activity() {
                 Socket().use { it.connect(InetSocketAddress("127.0.0.1", 5555), 1000) }
                 true
             } catch (e: java.io.IOException) { false }
-            LabLog.add(this, "local ADB port 5555: ${if (open) "open" else "closed"}")
+            LabLog.add(this, "local ADB port 5555: ${if (open) "open (access not verified)" else "closed"}")
         }.start()
     }
 }

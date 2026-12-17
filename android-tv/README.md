@@ -1,4 +1,4 @@
-# OpenBud TV 0.2.0-lab
+# OpenBud TV 0.2.1-lab
 
 A test build to find which earbud signals an app can see on Android TV. **Not yet tested on a TV.** Navigation mode is not built yet.
 
@@ -22,7 +22,7 @@ Do each gesture (single tap, double right, double left), a few seconds apart, th
 
 1. Broker off: in YouTube, then Netflix. Look for `watch` lines.
 2. Home screen. Note whether anything is logged.
-3. Turn **Broker** on and repeat. `BROKER got …` means the app received the button. Check the video still responds.
+3. Turn **Broker** on (it turns itself off after 10 minutes or a restart) and repeat. `BROKER got …` means the app received the button. Check the video still responds.
 4. Turn Broker off and confirm stock controls behave as before.
 5. Press **Check local ADB port 5555**. Repeat after standby and after a reboot, and check for new `connected` lines.
 6. From Windows, with YouTube and Netflix open: `adb shell input keyevent KEYCODE_DPAD_DOWN` (also `DPAD_CENTER`, `BACK`).
