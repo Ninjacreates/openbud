@@ -3,10 +3,8 @@ package com.ninjacreates.openbud.tv
 import android.app.Activity
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.view.accessibility.AccessibilityManager
-import android.content.ComponentName
 import android.graphics.Color
 import android.os.Bundle
-import android.provider.Settings
 import android.view.Gravity
 import android.widget.*
 
@@ -17,6 +15,12 @@ class MainActivity : Activity() {
     private val codes = mutableListOf<EditText>()
     private val spinners = mutableListOf<Spinner>()
     private lateinit var serviceStatus: TextView
+    private lateinit var testStatus: TextView
+    private lateinit var testButton: Button
+
+    private val prefsListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == "test_mode" || key == "last_test_key") refreshTestStatus()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +48,28 @@ class MainActivity : Activity() {
             setPadding(0, 10, 0, 8)
         }
         root.addView(serviceStatus)
+
+        root.addView(TextView(this).apply {
+            text = "SAFE INPUT TEST"
+            textSize = 12f
+            setTextColor(orange)
+            setPadding(0, 8, 0, 3)
+        })
+        testStatus = TextView(this).apply {
+            textSize = 12f
+            setTextColor(Color.WHITE)
+            setPadding(0, 3, 0, 4)
+        }
+        root.addView(testStatus)
+        testButton = Button(this).apply {
+            setOnClickListener {
+                val enabled = !(prefs.getBoolean("test_mode", false))
+                prefs.edit().putBoolean("test_mode", enabled).apply()
+                refreshTestStatus()
+            }
+        }
+        root.addView(testButton)
+
         root.addView(TextView(this).apply {
             text = "KEY MAPS  •  Android key codes"
             textSize = 12f
@@ -88,18 +114,39 @@ class MainActivity : Activity() {
             }
         })
         root.addView(TextView(this).apply {
-            text = "Original play, pause and skip commands are passed through. Earbud remapping only works if the TV exposes those button events to Android."
+            text = "Test mode only reports received key events. It never consumes them or runs your saved mappings. Original play, pause and skip commands pass through."
             textSize = 11f
             setTextColor(Color.GRAY)
             setPadding(0, 8, 0, 0)
         })
         setContentView(root)
         refreshServiceStatus()
+        refreshTestStatus()
     }
 
     override fun onResume() {
         super.onResume()
+        prefs.registerOnSharedPreferenceChangeListener(prefsListener)
         if (::serviceStatus.isInitialized) refreshServiceStatus()
+        if (::testStatus.isInitialized) refreshTestStatus()
+    }
+
+    override fun onPause() {
+        prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
+        super.onPause()
+    }
+
+    private fun refreshTestStatus() {
+        val active = prefs.getBoolean("test_mode", false)
+        val last = prefs.getString("last_test_key", null)
+        testButton.text = if (active) "Stop input test" else "Start safe input test"
+        testStatus.text = if (!active) {
+            "Test mode is off"
+        } else if (last.isNullOrBlank()) {
+            "Listening… no key event received yet"
+        } else {
+            "Last event: $last"
+        }
     }
 
     private fun refreshServiceStatus() {
