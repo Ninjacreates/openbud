@@ -8,16 +8,27 @@ import android.os.Build
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 
-/** Passes every stock boAt media command through unchanged. */
+/** Passes stock boAt media commands through unchanged. */
 class OpenBudKeyObserver : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
     override fun onInterrupt() = Unit
 
     override fun onKeyEvent(event: KeyEvent): Boolean {
+        val prefs = getSharedPreferences("openbud", MODE_PRIVATE)
+
+        // Safe test mode observes the event but never consumes it or runs mappings.
+        if (prefs.getBoolean("test_mode", false)) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                prefs.edit()
+                    .putString("last_test_key", "${KeyEvent.keyCodeToString(event.keyCode)} (${event.keyCode})")
+                    .apply()
+            }
+            return false
+        }
+
         if (isProtectedMediaKey(event.keyCode)) return false
         if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount != 0) return false
 
-        val prefs = getSharedPreferences("openbud", MODE_PRIVATE)
         for (slot in 1..3) {
             val code = prefs.getString("map_code_$slot", "")?.toIntOrNull() ?: continue
             if (code == event.keyCode) {
@@ -65,5 +76,4 @@ class OpenBudKeyObserver : AccessibilityService() {
         KeyEvent.KEYCODE_MEDIA_REWIND, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
         KeyEvent.KEYCODE_HEADSETHOOK
     )
-
 }
